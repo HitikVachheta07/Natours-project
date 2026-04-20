@@ -21,62 +21,65 @@ const viewRouter = require('./routes/viewRoutes');
 
 const app = express();
 
-// Trust proxy — required for AWS ALB / ELB / Nginx (fixes secure cookies + IP detection)
 app.enable('trust proxy');
 
-// ── NO PUG: HTML pages are served as static files from public/html/ ──
-// (app.set('view engine', ...) intentionally removed)
-
-// ── STATIC FILES ─────────────────────────────────────────────────────
-// Serves everything in /public: CSS, JS, images, AND the /html/ pages
+// Static files
 app.use(express.static(path.join(__dirname, 'public')));
 
-// ── STRIPE WEBHOOK (must be before body-parser) ───────────────────────
+// Stripe webhook — must be before body parser
 app.post(
   '/webhook-checkout',
   express.raw({ type: 'application/json' }),
   bookingController.webhookCheckout
 );
 
-// ── SECURITY HEADERS ──────────────────────────────────────────────────
-// CSP updated: removed hardcoded 127.0.0.1 (breaks on AWS)
-// Uses 'self' + wss: so it works on any host
+// Security headers — CSP fixed for HTTP on AWS
 app.use(
   helmet({
     contentSecurityPolicy: {
       directives: {
-        defaultSrc:  ["'self'", 'https:', 'http:', 'data:', 'ws:'],
+        defaultSrc:  ["'self'", 'https:', 'http:', 'data:', 'ws:', 'wss:'],
         baseUri:     ["'self'"],
-        fontSrc:     ["'self'", 'https:', 'data:'],
+        fontSrc:     ["'self'", 'https:', 'http:', 'data:'],
         scriptSrc:   [
           "'self'",
+          "'unsafe-inline'",
           'https://*.stripe.com',
           'https://api.mapbox.com',
-          'https://cdnjs.cloudflare.com',
-          "'unsafe-inline'"
+          'https://js.stripe.com',
+          'https://cdnjs.cloudflare.com'
         ],
         frameSrc:    ["'self'", 'https://*.stripe.com'],
         objectSrc:   ["'none'"],
-        styleSrc:    ["'self'", 'https:', "'unsafe-inline'"],
+        styleSrc:    ["'self'", 'https:', 'http:', "'unsafe-inline'"],
         workerSrc:   ["'self'", 'data:', 'blob:'],
         childSrc:    ["'self'", 'blob:'],
-        imgSrc:      ["'self'", 'data:', 'blob:', 'https:'],
-        connectSrc:  ["'self'", 'blob:', 'wss:', 'https://*.mapbox.com', 'https://*.stripe.com'],
-        upgradeInsecureRequests: true
+        imgSrc:      ["'self'", 'data:', 'blob:', 'https:', 'http:'],
+        // KEY FIX: include http: so fetch('/api/...') works on plain HTTP (AWS port 7000)
+        connectSrc:  [
+          "'self'",
+          'http:',
+          'https:',
+          'blob:',
+          'ws:',
+          'wss:',
+          'https://*.mapbox.com',
+          'https://*.stripe.com'
+        ],
+        // KEY FIX: remove upgradeInsecureRequests — it was forcing HTTP→HTTPS
+        // which broke all API fetch() calls on plain HTTP
       }
     },
     crossOriginEmbedderPolicy: false
   })
 );
 
-// ── LOGGING ───────────────────────────────────────────────────────────
 if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 } else {
   app.use(morgan('combined'));
 }
 
-// ── RATE LIMITING ─────────────────────────────────────────────────────
 const limiter = rateLimit({
   max: 100,
   windowMs: 60 * 60 * 1000,
@@ -84,12 +87,10 @@ const limiter = rateLimit({
 });
 app.use('/api/', limiter);
 
-// ── BODY PARSERS ──────────────────────────────────────────────────────
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 app.use(cookieParser());
 
-// ── SANITISATION ──────────────────────────────────────────────────────
 app.use(mongoSanitize());
 app.use(xss());
 app.use(
@@ -105,16 +106,15 @@ app.use((req, res, next) => {
   next();
 });
 
-// ── ROUTES ────────────────────────────────────────────────────────────
+// Routes
 app.use('/', viewRouter);
 app.use('/api/v1/tours',    tourRouter);
 app.use('/api/v1/users',    userRouter);
 app.use('/api/v1/reviews',  reviewRouter);
 app.use('/api/v1/bookings', bookingRouter);
 
-// ── 404 ───────────────────────────────────────────────────────────────
+// 404
 app.all('*', (req, res, next) => {
-  // Return JSON for API calls, HTML error page for browser routes
   if (req.originalUrl.startsWith('/api')) {
     return next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));
   }
