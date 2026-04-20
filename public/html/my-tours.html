@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Natours | My Tours</title>
+  <link rel="shortcut icon" type="image/png" href="/img/favicon.png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--green:#55c57a;--green-l:#7ed56f;--green-d:#28b485;--grey1:#333;--grey2:#777;--grey3:#999;--grey-light:#f7f7f7}
+    *,*::after,*::before{margin:0;padding:0;box-sizing:border-box}
+    html{font-size:62.5%}
+    body{font-family:'Lato',sans-serif;font-weight:300;color:var(--grey2);min-height:100vh;display:flex;flex-direction:column}
+
+    .nav{display:flex;justify-content:space-between;align-items:center;height:7.2rem;padding:0 4rem;background:var(--grey1)}
+    .nav__logo img{height:3.5rem}
+    .nav__links{display:flex;align-items:center;gap:3rem;list-style:none}
+    .nav__link a,.nav__link button{color:#f7f7f7;font-size:1.6rem;font-weight:400;text-transform:uppercase;text-decoration:none;background:none;border:none;cursor:pointer;font-family:'Lato',sans-serif;transition:color .2s}
+    .nav__link a:hover,.nav__link button:hover{color:var(--green)}
+    .nav__user-img{height:3.5rem;width:3.5rem;border-radius:50%;margin-right:1rem;object-fit:cover;border:2px solid var(--green)}
+
+    main{flex:1;background:var(--grey-light)}
+    .user-view{display:flex;min-height:calc(100vh - 7.2rem - 8rem)}
+    .user-view__menu{flex:0 0 30rem;background:linear-gradient(to right bottom,var(--green-l),var(--green-d));padding:4rem 0}
+    .user-view__content{flex:1;padding:6rem 8rem}
+
+    .side-nav{list-style:none}
+    .side-nav__item{border-left:3px solid transparent;transition:all .3s}
+    .side-nav__item:hover,.side-nav__item--active{border-left-color:#fff!important}
+    .side-nav__item a{display:flex;align-items:center;gap:1.5rem;padding:1.5rem 4rem;color:#fff;font-size:1.5rem;text-transform:uppercase;text-decoration:none;transition:transform .2s}
+    .side-nav__item:hover a{transform:translateX(4px)}
+    .side-nav__icon{height:2rem;width:2rem;fill:#fff}
+
+    h2{font-size:2.5rem;font-weight:700;text-transform:uppercase;background:linear-gradient(to right,var(--green-l),var(--green-d));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:3rem}
+
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(28rem,1fr));gap:4rem}
+    .card{border-radius:4px;overflow:hidden;box-shadow:0 1.5rem 4rem rgba(0,0,0,.1);background:#fff;transition:transform .3s,box-shadow .3s;display:flex;flex-direction:column}
+    .card:hover{transform:translateY(-6px);box-shadow:0 3rem 6rem rgba(0,0,0,.15)}
+    .card__picture{height:18rem;position:relative;overflow:hidden}
+    .card__picture::after{content:'';position:absolute;inset:0;background:linear-gradient(to right bottom,rgba(126,213,111,.8),rgba(40,180,133,.8))}
+    .card__picture img{width:100%;height:100%;object-fit:cover}
+    .card__name{position:absolute;bottom:1.5rem;right:1.5rem;z-index:10;color:#fff;font-size:2.2rem;font-weight:300;text-align:right;text-transform:uppercase}
+    .card__name span{background:linear-gradient(to right bottom,rgba(126,213,111,.85),rgba(40,180,133,.85));padding:.6rem 1.2rem;line-height:1.4;box-decoration-break:clone}
+    .card__details{padding:2.5rem 3rem;flex:1}
+    .card__sub{font-size:1.2rem;text-transform:uppercase;font-weight:700;margin-bottom:1rem}
+    .card__data{font-size:1.3rem;display:flex;align-items:center;gap:.8rem;margin-bottom:1rem}
+    .card__icon{height:1.8rem;width:1.8rem;fill:var(--green)}
+    .card__footer{background:var(--grey-light);padding:2rem 3rem;border-top:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+    .card__price{font-size:1.6rem;font-weight:700;color:var(--grey1)}
+    .btn,.btn:link,.btn:visited{display:inline-block;padding:1rem 2.5rem;border-radius:10rem;font-size:1.4rem;font-weight:400;text-transform:uppercase;background:var(--green);color:#fff;border:none;cursor:pointer;font-family:'Lato',sans-serif;transition:all .3s;text-decoration:none}
+    .btn:hover{background:var(--green-d);transform:translateY(-2px)}
+
+    .empty{text-align:center;padding:8rem 2rem}
+    .empty h3{font-size:2.4rem;color:var(--grey1);font-weight:300;margin-bottom:1rem}
+    .empty p{font-size:1.6rem;color:var(--grey3);margin-bottom:3rem}
+
+    footer{background:var(--grey1);padding:3rem 4rem;font-size:1.4rem;color:#999;text-align:center}
+
+    .alert{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;color:#fff;font-size:1.8rem;font-weight:400;text-align:center;border-bottom-left-radius:5px;border-bottom-right-radius:5px;padding:1.6rem 15rem;box-shadow:0 2rem 4rem rgba(0,0,0,.25)}
+    .alert--success{background:#20bf6b}.alert--error{background:#eb4d4b}
+
+    .spinner-wrap{display:flex;align-items:center;justify-content:center;min-height:60vh}
+    .spinner{width:5rem;height:5rem;border:4px solid rgba(85,197,122,.2);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav__logo"><a href="/"><img src="/img/logo-white.png" alt="Natours" onerror="this.style.display='none'"/></a></div>
+  <ul class="nav__links" id="nav-links">
+    <li class="nav__link"><a href="/">All Tours</a></li>
+    <li class="nav__link" id="nav-auth"></li>
+  </ul>
+</nav>
+
+<main id="main"><div class="spinner-wrap"><div class="spinner"></div></div></main>
+<footer>&copy; 2024 Natours. All rights reserved.</footer>
+
+<script>
+  function showAlert(type,msg,time=7){
+    document.querySelector('.alert')?.remove();
+    const el=document.createElement('div');el.className=`alert alert--${type}`;el.textContent=msg;
+    document.body.prepend(el);setTimeout(()=>el.remove(),time*1000);
+  }
+  async function logout(){await fetch('/api/v1/users/logout',{credentials:'include'});location.assign('/');}
+  function fmtDate(d){return new Date(d).toLocaleString('en-us',{month:'long',year:'numeric'})}
+
+  function renderPage(user,tours){
+    document.getElementById('nav-auth').innerHTML=`<button onclick="logout()" style="background:none;border:none;cursor:pointer;color:#f7f7f7;font-size:1.6rem;text-transform:uppercase;font-family:'Lato',sans-serif">Log out</button>`;
+
+    const toursHTML=tours.length===0
+      ?`<div class="empty"><h3>No bookings yet</h3><p>You haven't booked any tours. Start exploring!</p><a class="btn" href="/">Browse tours</a></div>`
+      :`<div class="card-grid">${tours.map(t=>`
+        <div class="card">
+          <div class="card__picture" style="position:relative">
+            <img src="/img/tours/${t.imageCover}" alt="${t.name}" onerror="this.parentElement.style.background='linear-gradient(to right bottom,#7ed56f,#28b485)'"/>
+            <h3 class="card__name"><span>${t.name}</span></h3>
+          </div>
+          <div class="card__details">
+            <p class="card__sub">${t.difficulty} · ${t.duration}-day tour</p>
+            <div class="card__data">
+              <svg class="card__icon"><use xlink:href="/img/icons.svg#icon-map-pin"/></svg>
+              <span>${t.startLocation?.description||'Various'}</span>
+            </div>
+            <div class="card__data">
+              <svg class="card__icon"><use xlink:href="/img/icons.svg#icon-calendar"/></svg>
+              <span>${t.startDates?.length?fmtDate(t.startDates[0]):'TBD'}</span>
+            </div>
+          </div>
+          <div class="card__footer">
+            <span class="card__price">$${t.price} <span style="font-weight:300;font-size:1.3rem;color:var(--grey3)">per person</span></span>
+            <a class="btn" href="/tour/${t.slug}">View tour</a>
+          </div>
+        </div>`).join('')}</div>`;
+
+    document.getElementById('main').innerHTML=`
+      <div class="user-view">
+        <nav class="user-view__menu">
+          <ul class="side-nav">
+            <li class="side-nav__item"><a href="/me"><svg class="side-nav__icon"><use xlink:href="/img/icons.svg#icon-settings"/></svg>Settings</a></li>
+            <li class="side-nav__item side-nav__item--active"><a href="/my-tours"><svg class="side-nav__icon"><use xlink:href="/img/icons.svg#icon-briefcase"/></svg>My bookings</a></li>
+            <li class="side-nav__item"><a href="#"><svg class="side-nav__icon"><use xlink:href="/img/icons.svg#icon-star"/></svg>My reviews</a></li>
+            <li class="side-nav__item"><a href="#"><svg class="side-nav__icon"><use xlink:href="/img/icons.svg#icon-credit-card"/></svg>Billing</a></li>
+          </ul>
+        </nav>
+        <div class="user-view__content">
+          <h2>My bookings</h2>
+          ${toursHTML}
+        </div>
+      </div>`;
+  }
+
+  // Check alert param
+  const params=new URLSearchParams(location.search);
+  if(params.get('alert')==='booking') showAlert('success','Booking confirmed! See your tour below.',10);
+
+  (async()=>{
+    try{
+      const r=await fetch('/api/v1/users/me',{credentials:'include'});
+      if(!r.ok){location.assign('/login');return;}
+      const {data:{data:user}}=await r.json();
+
+      // Try to get bookings
+      let tours=[];
+      try{
+        const br=await fetch('/api/v1/bookings/my-bookings',{credentials:'include'});
+        if(br.ok){
+          const bd=await br.json();
+          tours=(bd.data?.data||[]).map(b=>b.tour).filter(Boolean);
+        }else{
+          // fallback: standard bookings endpoint (if admin)
+          const br2=await fetch('/api/v1/bookings',{credentials:'include'});
+          if(br2.ok){
+            const bd2=await br2.json();
+            const all=bd2.data?.data||[];
+            tours=all.filter(b=>b.user?.id===user._id||b.user===user._id).map(b=>b.tour).filter(Boolean);
+          }
+        }
+      }catch(e){console.warn('Bookings fetch failed:',e.message);}
+
+      renderPage(user,tours);
+    }catch{location.assign('/login');}
+  })();
+</script>
+</body>
+</html>

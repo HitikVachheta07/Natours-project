@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Natours | Something went wrong</title>
+  <link rel="shortcut icon" type="image/png" href="/img/favicon.png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--green:#55c57a;--green-d:#28b485;--grey1:#333;--grey2:#777}
+    *,*::after,*::before{margin:0;padding:0;box-sizing:border-box}
+    html{font-size:62.5%}
+    body{font-family:'Lato',sans-serif;font-weight:300;color:var(--grey2);min-height:100vh;display:flex;flex-direction:column;background:#f7f7f7}
+    .nav{display:flex;justify-content:space-between;align-items:center;height:7.2rem;padding:0 4rem;background:var(--grey1)}
+    .nav__logo img{height:3.5rem}
+    .nav__link a{color:#f7f7f7;font-size:1.6rem;font-weight:400;text-transform:uppercase;text-decoration:none;transition:color .2s}
+    .nav__link a:hover{color:var(--green)}
+    main{flex:1;display:flex;align-items:center;justify-content:center;padding:8rem 2rem}
+    .error-box{text-align:center;max-width:60rem}
+    .error-box__emoji{font-size:8rem;margin-bottom:3rem;display:block}
+    .error-box__title{font-size:4rem;font-weight:700;color:var(--grey1);margin-bottom:1.5rem}
+    .error-box__msg{font-size:1.8rem;color:var(--grey2);margin-bottom:4rem}
+    .btn{display:inline-block;padding:1.5rem 4rem;border-radius:10rem;font-size:1.6rem;font-weight:400;text-transform:uppercase;background:var(--green);color:#fff;text-decoration:none;transition:all .3s;border:none;font-family:'Lato',sans-serif;cursor:pointer}
+    .btn:hover{background:var(--green-d);transform:translateY(-3px);box-shadow:0 1rem 2rem rgba(0,0,0,.15)}
+    footer{background:var(--grey1);padding:3rem 4rem;font-size:1.4rem;color:#999;text-align:center}
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav__logo"><a href="/"><img src="/img/logo-white.png" alt="Natours" onerror="this.style.display='none'"/></a></div>
+  <div class="nav__link"><a href="/">All Tours</a></div>
+</nav>
+<main>
+  <div class="error-box">
+    <span class="error-box__emoji" id="emoji">😢</span>
+    <h1 class="error-box__title" id="title">Something went wrong!</h1>
+    <p class="error-box__msg" id="msg">The page you are looking for does not exist.</p>
+    <a class="btn" href="/">← Back to all tours</a>
+  </div>
+</main>
+<footer>&copy; 2024 Natours. All rights reserved.</footer>
+<script>
+  const p=new URLSearchParams(location.search);
+  if(p.get('status')==='404'){
+    document.getElementById('emoji').textContent='🔍';
+    document.getElementById('title').textContent='Page not found!';
+  }
+  if(p.get('msg')) document.getElementById('msg').textContent=decodeURIComponent(p.get('msg'));
+</script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Natours | Your account</title>
+  <link rel="shortcut icon" type="image/png" href="/img/favicon.png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--green:#55c57a;--green-l:#7ed56f;--green-d:#28b485;--grey1:#333;--grey2:#777;--grey3:#999;--grey-light:#f7f7f7}
+    *,*::after,*::before{margin:0;padding:0;box-sizing:border-box}
+    html{font-size:62.5%}
+    body{font-family:'Lato',sans-serif;font-weight:300;color:var(--grey2);min-height:100vh;display:flex;flex-direction:column}
+
+    .nav{display:flex;justify-content:space-between;align-items:center;height:7.2rem;padding:0 4rem;background:var(--grey1)}
+    .nav__logo img{height:3.5rem}
+    .nav__links{display:flex;align-items:center;gap:3rem;list-style:none}
+    .nav__link a,.nav__link button{color:#f7f7f7;font-size:1.6rem;font-weight:400;text-transform:uppercase;text-decoration:none;background:none;border:none;cursor:pointer;font-family:'Lato',sans-serif;transition:color .2s}
+    .nav__link a:hover,.nav__link button:hover{color:var(--green)}
+    .nav__user-img{height:3.5rem;width:3.5rem;border-radius:50%;margin-right:1rem;object-fit:cover;border:2px solid var(--green)}
+
+    main{flex:1;background:var(--grey-light)}
+
+    .user-view{display:flex;min-height:calc(100vh - 7.2rem - 8rem)}
+    .user-view__menu{flex:0 0 30rem;background:linear-gradient(to right bottom,var(--green-l),var(--green-d));padding:4rem 0}
+    .user-view__content{flex:1;padding:6rem 8rem}
+
+    .side-nav{list-style:none}
+    .side-nav__item{border-left:3px solid transparent;transition:all .3s}
+    .side-nav__item:hover,.side-nav__item--active{border-left-color:#fff!important}
+    .side-nav__item a{display:flex;align-items:center;gap:1.5rem;padding:1.5rem 4rem;color:#fff;font-size:1.5rem;text-transform:uppercase;text-decoration:none;transition:transform .2s}
+    .side-nav__item:hover a{transform:translateX(4px)}
+    .side-nav__icon{height:2rem;width:2rem;fill:#fff}
+    .admin-heading{font-size:1.2rem;text-transform:uppercase;color:rgba(255,255,255,.8);margin:4rem 0 1.5rem 4rem;border-bottom:1px solid rgba(255,255,255,.3);padding-bottom:.8rem}
+
+    h2{font-size:2.5rem;font-weight:700;text-transform:uppercase;background:linear-gradient(to right,var(--green-l),var(--green-d));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:3rem}
+
+    .form__group{margin-bottom:2.5rem}
+    .form__label{display:block;font-size:1.6rem;font-weight:700;margin-bottom:.8rem;color:var(--grey1)}
+    .form__input{width:100%;padding:1.25rem 1.75rem;font-family:'Lato',sans-serif;font-size:1.5rem;color:inherit;background:#f2f2f2;border:none;border-bottom:3px solid transparent;border-radius:4px;transition:all .3s}
+    .form__input:focus{outline:none;border-bottom-color:var(--green)}
+    .form__input::placeholder{color:#bbb}
+
+    .photo-upload{display:flex;align-items:center;gap:2rem;margin-bottom:2.5rem}
+    .user-photo{height:7.5rem;width:7.5rem;border-radius:50%;object-fit:cover;border:3px solid var(--green)}
+    .upload-label{color:var(--green);font-size:1.5rem;cursor:pointer;border-bottom:1px solid var(--green);padding:3px;transition:all .2s}
+    .upload-label:hover{background:var(--green);color:#fff}
+    input[type=file]{display:none}
+
+    .btn{display:inline-block;padding:1.25rem 4rem;border-radius:10rem;font-size:1.5rem;font-weight:400;text-transform:uppercase;background:var(--green);color:#fff;border:none;cursor:pointer;font-family:'Lato',sans-serif;transition:all .3s}
+    .btn:hover{background:var(--green-d);transform:translateY(-3px);box-shadow:0 1rem 2rem rgba(0,0,0,.15)}
+    .btn:disabled{opacity:.7;cursor:not-allowed;transform:none}
+    .btn--right{float:right}
+
+    .divider{height:1px;background:#e0e0e0;margin:5rem 0}
+
+    footer{background:var(--grey1);padding:3rem 4rem;font-size:1.4rem;color:#999;text-align:center}
+
+    .alert{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;color:#fff;font-size:1.8rem;font-weight:400;text-align:center;border-bottom-left-radius:5px;border-bottom-right-radius:5px;padding:1.6rem 15rem;box-shadow:0 2rem 4rem rgba(0,0,0,.25)}
+    .alert--success{background:#20bf6b}.alert--error{background:#eb4d4b}
+
+    .spinner-wrap{display:flex;align-items:center;justify-content:center;min-height:60vh}
+    .spinner{width:5rem;height:5rem;border:4px solid rgba(85,197,122,.2);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav__logo"><a href="/"><img src="/img/logo-white.png" alt="Natours" onerror="this.style.display='none'"/></a></div>
+  <ul class="nav__links" id="nav-links">
+    <li class="nav__link"><a href="/">All Tours</a></li>
+    <li class="nav__link" id="nav-auth"></li>
+  </ul>
+</nav>
+
+<main id="main"><div class="spinner-wrap"><div class="spinner"></div></div></main>
+
+<footer>&copy; 2024 Natours. All rights reserved.</footer>
+
+<script>
+  function showAlert(type,msg,time=7){
+    document.querySelector('.alert')?.remove();
+    const el=document.createElement('div');el.className=`alert alert--${type}`;el.textContent=msg;
+    document.body.prepend(el);setTimeout(()=>el.remove(),time*1000);
+  }
+  async function logout(){await fetch('/api/v1/users/logout',{credentials:'include'});location.assign('/');}
+
+  function renderPage(user){
+    document.getElementById('nav-auth').innerHTML=`<button onclick="logout()" style="background:none;border:none;cursor:pointer;color:#f7f7f7;font-size:1.6rem;text-transform:uppercase;font-family:'Lato',sans-serif">Log out</button>`;
+
+    const isAdmin=user.role==='admin';
+    document.getElementById('main').innerHTML=`
+      <div class="user-view">
+        <nav class="user-view__menu">
+          <ul class="side-nav">
+            <li class="side-nav__item side-nav__item--active">
+              <a href="/me"><svg class="side-nav__icon"><use xlink:href="/img/icons.svg#icon-settings"/></svg>Settings</a>
+            </li>
+            <li class="side-nav__item">
+              <a href="/my-tours"><svg class="side-nav__icon"><use xlink:href="/img/icons.svg#icon-briefcase"/></svg>My bookings</a>
+            </li>
+            <li class="side-nav__item">
+              <a href="#"><svg class="side-nav__icon"><use xlink:href="/img/icons.svg#icon-star"/></svg>My reviews</a>
+            </li>
+            <li class="side-nav__item">
+              <a href="#"><svg class="side-nav__icon"><use xlink:href="/img/icons.svg#icon-credit-card"/></svg>Billing</a>
+            </li>
+            ${isAdmin?`<p class="admin-heading">Admin</p>
+            <li class="side-nav__item"><a href="#"><svg class="side-nav__icon"><use xlink:href="/img/icons.svg#icon-map"/></svg>Manage tours</a></li>
+            <li class="side-nav__item"><a href="#"><svg class="side-nav__icon"><use xlink:href="/img/icons.svg#icon-users"/></svg>Manage users</a></li>
+            <li class="side-nav__item"><a href="#"><svg class="side-nav__icon"><use xlink:href="/img/icons.svg#icon-star"/></svg>Manage reviews</a></li>`:''}
+          </ul>
+        </nav>
+
+        <div class="user-view__content">
+          <h2>Your account settings</h2>
+          <form id="profileForm">
+            <div class="photo-upload">
+              <img class="user-photo" id="photo-preview" src="/img/users/${user.photo||'default.jpg'}" onerror="this.src='/img/users/default.jpg'" alt="${user.name}"/>
+              <input type="file" id="photo" name="photo" accept="image/*"/>
+              <label for="photo" class="upload-label">Choose new photo</label>
+            </div>
+            <div class="form__group">
+              <label class="form__label" for="name">Name</label>
+              <input id="name" class="form__input" type="text" value="${user.name}" required/>
+            </div>
+            <div class="form__group">
+              <label class="form__label" for="email">Email address</label>
+              <input id="email" class="form__input" type="email" value="${user.email}" required/>
+            </div>
+            <button class="btn btn--right" type="submit" id="saveBtn">Save settings</button>
+          </form>
+
+          <div class="divider"></div>
+
+          <h2>Password change</h2>
+          <form id="passForm">
+            <div class="form__group">
+              <label class="form__label" for="cur-pass">Current password</label>
+              <input id="cur-pass" class="form__input" type="password" placeholder="••••••••" minlength="8"/>
+            </div>
+            <div class="form__group">
+              <label class="form__label" for="new-pass">New password</label>
+              <input id="new-pass" class="form__input" type="password" placeholder="••••••••" minlength="8"/>
+            </div>
+            <div class="form__group">
+              <label class="form__label" for="conf-pass">Confirm new password</label>
+              <input id="conf-pass" class="form__input" type="password" placeholder="••••••••" minlength="8"/>
+            </div>
+            <button class="btn btn--right" type="submit" id="passBtn">Save password</button>
+          </form>
+        </div>
+      </div>`;
+
+    // Photo preview
+    document.getElementById('photo').addEventListener('change',e=>{
+      const f=e.target.files[0];if(!f)return;
+      const r=new FileReader();r.onload=ev=>{document.getElementById('photo-preview').src=ev.target.result;};r.readAsDataURL(f);
+    });
+
+    // Profile save
+    document.getElementById('profileForm').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const btn=document.getElementById('saveBtn');btn.textContent='Saving…';btn.disabled=true;
+      const fd=new FormData();
+      fd.append('name',document.getElementById('name').value);
+      fd.append('email',document.getElementById('email').value);
+      const photo=document.getElementById('photo').files[0];
+      if(photo)fd.append('photo',photo);
+      try{
+        const res=await fetch('/api/v1/users/updateMe',{method:'PATCH',credentials:'include',body:fd});
+        const data=await res.json();
+        if(data.status==='success'){showAlert('success','Profile updated successfully!');setTimeout(()=>location.reload(),1500);}
+        else showAlert('error',data.message||'Update failed');
+      }catch{showAlert('error','Something went wrong.');}
+      btn.textContent='Save settings';btn.disabled=false;
+    });
+
+    // Password save
+    document.getElementById('passForm').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const btn=document.getElementById('passBtn');btn.textContent='Updating…';btn.disabled=true;
+      try{
+        const res=await fetch('/api/v1/users/updateMyPassword',{
+          method:'PATCH',credentials:'include',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({passwordCurrent:document.getElementById('cur-pass').value,password:document.getElementById('new-pass').value,passwordConfirm:document.getElementById('conf-pass').value})
+        });
+        const data=await res.json();
+        if(data.status==='success'){showAlert('success','Password updated!');document.getElementById('passForm').reset();}
+        else showAlert('error',data.message||'Password update failed');
+      }catch{showAlert('error','Something went wrong.');}
+      btn.textContent='Save password';btn.disabled=false;
+    });
+  }
+
+  (async()=>{
+    try{
+      const r=await fetch('/api/v1/users/me',{credentials:'include'});
+      if(!r.ok){location.assign('/login');return;}
+      const {data:{data:user}}=await r.json();
+      renderPage(user);
+    }catch{location.assign('/login');}
+  })();
+</script>
+</body>
+</html>

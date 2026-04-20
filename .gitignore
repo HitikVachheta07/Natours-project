@@ -1,0 +1,32 @@
+# ── Secrets & Environment ─────────────────────
+config.env
+.env
+.env.*
+
+# ── Dependencies ──────────────────────────────
+node_modules/
+
+# ── Parcel build output & cache ───────────────
+.parcel-cache/
+app.bundled.js
+
+# ── Source maps & compiled bundles ────────────
+*.map
+public/js/bundle.js
+public/js/bundle.js.map
+
+# ── Old stale HTML files at public root ────────
+public/overview.html
+public/tour.html
+
+# ── Helper scripts (not needed in repo) ────────
+FIX-GIT.ps1
+FRESH-START.ps1
+GIT-FIX-COMMANDS.txt
+
+# ── OS / Editor ───────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+*.log
+npm-debug.log*

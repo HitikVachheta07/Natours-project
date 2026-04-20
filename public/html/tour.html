@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Natours | Tour</title>
+  <link rel="shortcut icon" type="image/png" href="/img/favicon.png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet"/>
+  <link href="https://api.mapbox.com/mapbox-gl-js/v2.9.1/mapbox-gl.css" rel="stylesheet"/>
+  <style>
+    :root{--green:#55c57a;--green-l:#7ed56f;--green-d:#28b485;--grey1:#333;--grey2:#777;--grey3:#999;--grey-light:#f7f7f7}
+    *,*::after,*::before{margin:0;padding:0;box-sizing:border-box}
+    html{font-size:62.5%}
+    body{font-family:'Lato',sans-serif;font-weight:300;color:var(--grey2);min-height:100vh;display:flex;flex-direction:column}
+    .nav{display:flex;justify-content:space-between;align-items:center;height:7.2rem;padding:0 4rem;position:absolute;top:0;width:100%;z-index:200}
+    .nav__logo img{height:3.5rem}
+    .nav__links{display:flex;align-items:center;gap:3rem;list-style:none}
+    .nav__link a,.nav__link button{color:#fff;font-size:1.6rem;font-weight:400;text-transform:uppercase;text-decoration:none;background:none;border:none;cursor:pointer;font-family:'Lato',sans-serif;transition:all .2s}
+    .nav__link a:hover,.nav__link button:hover{color:var(--green)}
+    .nav__link--cta a{padding:1rem 3rem;border-radius:10rem;border:1px solid rgba(255,255,255,.4)!important;backdrop-filter:blur(4px)}
+    .nav__link--cta a:hover{background:rgba(255,255,255,.15);color:#fff}
+    .nav__user-img{height:3.5rem;width:3.5rem;border-radius:50%;margin-right:1rem;object-fit:cover;border:2px solid var(--green)}
+    main{flex:1}
+    .tour-hero{height:55vh;position:relative;overflow:hidden}
+    .tour-hero__img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+    .tour-hero__overlay{position:absolute;inset:0;background:linear-gradient(to right bottom,rgba(126,213,111,.85),rgba(40,180,133,.85))}
+    .tour-hero__heading{position:absolute;bottom:8rem;left:50%;transform:translateX(-50%);text-align:center;color:#fff;z-index:10;white-space:nowrap}
+    .tour-hero__title{font-size:5.5rem;font-weight:300;text-transform:uppercase;line-height:1.2;margin-bottom:2rem}
+    .tour-hero__title span{font-weight:700}
+    .tour-hero__details{display:flex;gap:4rem;justify-content:center}
+    .tour-hero__detail{display:flex;align-items:center;gap:.8rem;font-size:1.5rem;font-weight:700;text-transform:uppercase}
+    .icon-sm{height:2rem;width:2rem;fill:#fff}
+    .section-overview{display:flex;background:#fff}
+    .section-overview__left,.section-overview__right{flex:1;padding:9rem 8vw}
+    .section-overview__right{background:var(--grey-light)}
+    .heading-sec{font-size:2.5rem;font-weight:700;text-transform:uppercase;background:linear-gradient(to right,var(--green-l),var(--green-d));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:3rem}
+    .overview-row{display:flex;align-items:center;gap:1.5rem;margin-bottom:2.5rem}
+    .overview-row__icon{height:2.5rem;width:2.5rem;fill:var(--green);flex-shrink:0}
+    .overview-row__label{font-size:1.4rem;font-weight:700;text-transform:uppercase;margin-right:auto;color:var(--grey1)}
+    .overview-row__text{font-size:1.5rem;text-transform:capitalize}
+    .overview-row__img{border-radius:50%;height:4rem;width:4rem;object-fit:cover;flex-shrink:0}
+    .description__text{font-size:1.7rem;margin-bottom:2rem}
+    .section-gallery{display:flex;gap:.5rem}
+    .gallery__img{width:33.33%;height:35rem;object-fit:cover;display:block}
+    .section-map{height:65rem}
+    #map{height:100%;width:100%}
+    .mapboxgl-popup-content{text-align:center;font-family:'Lato',sans-serif;padding:1.5rem!important;font-size:1.4rem}
+    .section-reviews{background:linear-gradient(to right bottom,var(--green-l),var(--green-d));padding:8rem 0;clip-path:polygon(0 6vw,100% 0,100% calc(100% - 6vw),0 100%)}
+    .reviews{display:flex;gap:4rem;overflow-x:auto;padding:4rem 6rem;scrollbar-width:none}
+    .reviews::-webkit-scrollbar{display:none}
+    .review-card{min-width:28rem;max-width:28rem;background:#fff;border-radius:4px;padding:3rem;box-shadow:0 1.5rem 4rem rgba(0,0,0,.12);flex-shrink:0}
+    .review-card__author{display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem}
+    .review-card__photo{height:5rem;width:5rem;border-radius:50%;object-fit:cover}
+    .review-card__name{font-size:1.5rem;font-weight:700;text-transform:uppercase}
+    .review-card__text{font-size:1.5rem;font-style:italic;margin-bottom:2rem}
+    .review-card__stars{display:flex;gap:2px}
+    .star{height:2rem;width:2rem}
+    .star--on{fill:var(--green)}.star--off{fill:#ccc}
+    .section-cta{background:var(--grey-light);padding:12rem 0;text-align:center}
+    .cta{background:#fff;max-width:90rem;margin:0 auto;padding:6rem 8rem;border-radius:2rem;box-shadow:0 3rem 8rem rgba(0,0,0,.12);display:flex;align-items:center;gap:5rem}
+    .cta__imgs{display:flex;position:relative;width:20rem;height:12rem;flex-shrink:0}
+    .cta__img{width:12rem;height:12rem;border-radius:50%;object-fit:cover;position:absolute}
+    .cta__img--1{left:0;top:0}
+    .cta__img--2{left:4rem;top:-2rem;z-index:1}
+    .cta__content{flex:1;text-align:left}
+    .cta__title{font-size:3.5rem;font-weight:300;color:var(--grey1);margin-bottom:1rem}
+    .cta__title span{font-weight:700}
+    .cta__text{font-size:1.8rem;margin-bottom:3rem}
+    .btn{display:inline-block;padding:1.5rem 4rem;border-radius:10rem;font-size:1.6rem;font-weight:400;text-transform:uppercase;transition:all .3s;cursor:pointer;border:none;font-family:'Lato',sans-serif;text-decoration:none}
+    .btn--green{background:var(--green);color:#fff}
+    .btn--green:hover{background:var(--green-d);transform:translateY(-3px);box-shadow:0 1rem 2rem rgba(0,0,0,.15)}
+    .btn--white{background:#fff;color:var(--grey1)}
+    .btn--white:hover{transform:translateY(-3px);box-shadow:0 1rem 2rem rgba(0,0,0,.15)}
+    .btn:disabled{opacity:.7;cursor:not-allowed;transform:none}
+    footer{background:var(--grey1);padding:6rem;display:grid;grid-template-columns:1fr 2fr;row-gap:2rem;align-items:center}
+    .footer__logo img{height:4rem}
+    .footer__nav{list-style:none;display:flex;flex-wrap:wrap;gap:2rem;justify-content:flex-end}
+    .footer__nav a{color:#f7f7f7;font-size:1.5rem;text-decoration:none;text-transform:uppercase;transition:color .2s}
+    .footer__nav a:hover{color:var(--green)}
+    .footer__copyright{color:#999;font-size:1.4rem;text-align:right;grid-column:1/-1}
+    .page-loading{display:flex;align-items:center;justify-content:center;min-height:80vh}
+    .spinner{width:5rem;height:5rem;border:4px solid rgba(85,197,122,.2);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .alert{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;color:#fff;font-size:1.8rem;font-weight:400;text-align:center;border-bottom-left-radius:5px;border-bottom-right-radius:5px;padding:1.6rem 15rem;box-shadow:0 2rem 4rem rgba(0,0,0,.25)}
+    .alert--success{background:#20bf6b}.alert--error{background:#eb4d4b}
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav__logo"><a href="/"><img src="/img/logo-white.png" alt="Natours" onerror="this.style.display='none'"/></a></div>
+  <ul class="nav__links">
+    <li class="nav__link"><a href="/">All Tours</a></li>
+    <li class="nav__link" id="nav-auth"><a href="/login">Log in</a></li>
+    <li class="nav__link nav__link--cta" id="nav-cta"><a href="/login">Sign up</a></li>
+  </ul>
+</nav>
+
+<main id="tour-main">
+  <div class="page-loading"><div class="spinner"></div></div>
+</main>
+
+<footer>
+  <div class="footer__logo"><img src="/img/logo-green.png" alt="Natours" onerror="this.style.display='none'"/></div>
+  <ul class="footer__nav">
+    <li><a href="#">About us</a></li><li><a href="#">Download apps</a></li>
+    <li><a href="#">Become a guide</a></li><li><a href="#">Careers</a></li><li><a href="#">Contact</a></li>
+  </ul>
+  <p class="footer__copyright">&copy; 2024 Natours. All rights reserved.</p>
+</footer>
+
+<script src="https://api.mapbox.com/mapbox-gl-js/v2.9.1/mapbox-gl.js"></script>
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+  function showAlert(type,msg,time=7){
+    document.querySelector('.alert')?.remove();
+    const el=document.createElement('div');el.className=`alert alert--${type}`;el.textContent=msg;
+    document.body.prepend(el);setTimeout(()=>el.remove(),time*1000);
+  }
+  function fmtDate(d){return new Date(d).toLocaleString('en-us',{month:'long',year:'numeric'})}
+  function slug(){return location.pathname.split('/').filter(Boolean).pop()}
+  function stars(r){return[1,2,3,4,5].map(s=>`<svg class="star star--${r>=s?'on':'off'}"><use xlink:href="/img/icons.svg#icon-star"/></svg>`).join('')}
+
+  async function initNav(){
+    try{
+      const r=await fetch('/api/v1/users/me',{credentials:'include'});
+      if(r.ok){
+        const {data:{data:u}}=await r.json();
+        document.getElementById('nav-auth').innerHTML=`<button onclick="logout()" style="background:none;border:none;cursor:pointer;color:#fff;font-size:1.6rem;text-transform:uppercase;font-family:'Lato',sans-serif">Log out</button>`;
+        document.getElementById('nav-cta').innerHTML=`<a href="/me" style="display:flex;align-items:center;color:#fff;text-decoration:none;font-size:1.6rem;text-transform:uppercase"><img class="nav__user-img" src="/img/users/${u.photo||'default.jpg'}" onerror="this.src='/img/users/default.jpg'" alt="${u.name}"/> ${u.name.split(' ')[0]}</a>`;
+      }
+    }catch{}
+  }
+  async function logout(){await fetch('/api/v1/users/logout',{credentials:'include'});location.assign('/');}
+
+  function initMap(locations,token){
+    try{
+      mapboxgl.accessToken=token;
+      const map=new mapboxgl.Map({container:'map',style:'mapbox://styles/mapbox/light-v11',scrollZoom:false});
+      const bounds=new mapboxgl.LngLatBounds();
+      locations.forEach(loc=>{
+        const el=document.createElement('div');
+        el.style.cssText='width:32px;height:40px;background:url(/img/pin.png) center/contain no-repeat;cursor:pointer';
+        new mapboxgl.Marker({element:el,anchor:'bottom'}).setLngLat(loc.coordinates).addTo(map);
+        new mapboxgl.Popup({offset:30}).setLngLat(loc.coordinates).setHTML(`<p>Day ${loc.day}: ${loc.description}</p>`).addTo(map);
+        bounds.extend(loc.coordinates);
+      });
+      map.fitBounds(bounds,{padding:{top:200,bottom:150,left:150,right:150}});
+    }catch(e){
+      const m=document.getElementById('map');
+      if(m)m.innerHTML='<p style="text-align:center;padding:3rem;font-size:1.6rem;color:#777">Map unavailable</p>';
+    }
+  }
+
+  async function bookTour(tourId){
+    const btn=document.getElementById('book-btn');
+    if(btn){btn.textContent='Processing…';btn.disabled=true;}
+    try{
+      const res=await fetch(`/api/v1/bookings/checkout-session/${tourId}`,{credentials:'include'});
+      const data=await res.json();
+      if(data.status==='success'){
+        const stripe=Stripe('pk_test_BUkd0ZXAj6m0q0jMyRgBxNns00PPtgvjjr');
+        await stripe.redirectToCheckout({sessionId:data.session.id});
+      }else{
+        showAlert('error',data.message||'Booking failed');
+        if(btn){btn.textContent='Book tour now!';btn.disabled=false;}
+      }
+    }catch{
+      showAlert('error','Something went wrong.');
+      if(btn){btn.textContent='Book tour now!';btn.disabled=false;}
+    }
+  }
+
+  function render(tour,user,mapToken){
+    document.title=`Natours | ${tour.name} Tour`;
+    const paras=(tour.description||'').split('\n').filter(Boolean);
+    const bookBtn=user
+      ?`<button class="btn btn--green" id="book-btn" onclick="bookTour('${tour.id||tour._id}')">Book tour now!</button>`
+      :`<a class="btn btn--white" href="/login">Log in to book tour</a>`;
+
+    document.getElementById('tour-main').innerHTML=`
+      <section class="tour-hero">
+        <img class="tour-hero__img" src="/img/tours/${tour.imageCover}" alt="${tour.name}" onerror="this.parentElement.style.background='linear-gradient(135deg,#7ed56f,#28b485)'"/>
+        <div class="tour-hero__overlay"></div>
+        <div class="tour-hero__heading">
+          <h1 class="tour-hero__title"><span>${tour.name}</span> Tour</h1>
+          <div class="tour-hero__details">
+            <div class="tour-hero__detail"><svg class="icon-sm"><use xlink:href="/img/icons.svg#icon-clock"/></svg><span>${tour.duration} days</span></div>
+            <div class="tour-hero__detail"><svg class="icon-sm"><use xlink:href="/img/icons.svg#icon-map-pin"/></svg><span>${tour.startLocation?.description||''}</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-overview">
+        <div class="section-overview__right">
+          <h2 class="heading-sec">Quick facts</h2>
+          <div class="overview-row"><svg class="overview-row__icon"><use xlink:href="/img/icons.svg#icon-calendar"/></svg><span class="overview-row__label">Next date</span><span class="overview-row__text">${tour.startDates?.length?fmtDate(tour.startDates[0]):'TBD'}</span></div>
+          <div class="overview-row"><svg class="overview-row__icon"><use xlink:href="/img/icons.svg#icon-trending-up"/></svg><span class="overview-row__label">Difficulty</span><span class="overview-row__text">${tour.difficulty}</span></div>
+          <div class="overview-row"><svg class="overview-row__icon"><use xlink:href="/img/icons.svg#icon-user"/></svg><span class="overview-row__label">Participants</span><span class="overview-row__text">${tour.maxGroupSize} people</span></div>
+          <div class="overview-row"><svg class="overview-row__icon"><use xlink:href="/img/icons.svg#icon-star"/></svg><span class="overview-row__label">Rating</span><span class="overview-row__text">${tour.ratingsAverage} / 5</span></div>
+          ${(tour.guides||[]).length?`<h2 class="heading-sec" style="margin-top:3rem">Your guides</h2>${(tour.guides).map(g=>`<div class="overview-row"><img class="overview-row__img" src="/img/users/${g.photo||'default.jpg'}" onerror="this.src='/img/users/default.jpg'"/><span class="overview-row__label">${g.role==='lead-guide'?'Lead guide':'Tour guide'}</span><span class="overview-row__text">${g.name}</span></div>`).join('')}`:''}
+        </div>
+        <div class="section-overview__left">
+          <h2 class="heading-sec">About the ${tour.name} tour</h2>
+          ${paras.map(p=>`<p class="description__text">${p}</p>`).join('')}
+        </div>
+      </section>
+
+      ${(tour.images||[]).length?`<section class="section-gallery">${tour.images.map(img=>`<img class="gallery__img" src="/img/tours/${img}" alt="${tour.name}" onerror="this.style.background='var(--green)'"/>`).join('')}</section>`:''}
+
+      ${(tour.locations||[]).length?`<section class="section-map"><div id="map"></div></section>`:''}
+
+      ${(tour.reviews||[]).length?`
+      <section class="section-reviews">
+        <div class="reviews">
+          ${tour.reviews.map(r=>`<div class="review-card"><div class="review-card__author"><img class="review-card__photo" src="/img/users/${r.user?.photo||'default.jpg'}" onerror="this.src='/img/users/default.jpg'"/><span class="review-card__name">${r.user?.name||'Anonymous'}</span></div><p class="review-card__text">${r.review}</p><div class="review-card__stars">${stars(r.rating)}</div></div>`).join('')}
+        </div>
+      </section>`:''}
+
+      <section class="section-cta">
+        <div class="cta">
+          <div class="cta__imgs">
+            ${tour.images?.[0]?`<img class="cta__img cta__img--1" src="/img/tours/${tour.images[0]}" alt="" onerror="this.style.background='#7ed56f'"/>`:''}
+            ${tour.images?.[1]?`<img class="cta__img cta__img--2" src="/img/tours/${tour.images[1]}" alt="" onerror="this.style.background='#28b485'"/>`:''}
+          </div>
+          <div class="cta__content">
+            <h2 class="cta__title">What are you waiting <span>for?</span></h2>
+            <p class="cta__text">${tour.duration} days. 1 adventure. Infinite memories. Make it yours today!</p>
+            ${bookBtn}
+          </div>
+        </div>
+      </section>`;
+
+    if(tour.locations?.length) setTimeout(()=>initMap(tour.locations, mapToken),100);
+  }
+
+  async function loadTour(){
+    const s=slug();
+    if(!s||s==='tour'){location.assign('/');return;}
+    try{
+      const [tourRes,userRes,tokenRes]=await Promise.allSettled([
+        fetch(`/api/v1/tours?slug=${s}`,{credentials:'include'}),
+        fetch('/api/v1/users/me',{credentials:'include'}),
+        fetch('/api/v1/tours/mapbox-token',{credentials:'include'})
+      ]);
+
+      let tour=null;
+      if(tourRes.status==='fulfilled'&&tourRes.value.ok){
+        const d=await tourRes.value.json();
+        if(d.data?.data?.length>0)tour=d.data.data[0];
+      }
+      if(!tour){
+        const all=await fetch('/api/v1/tours',{credentials:'include'});
+        const d=await all.json();
+        tour=(d.data?.data||[]).find(t=>t.slug===s);
+      }
+      if(!tour){
+        document.getElementById('tour-main').innerHTML=`<div style="text-align:center;padding:15rem 2rem"><h2 style="font-size:3rem;color:#555">Tour not found</h2><a href="/" style="color:var(--green);font-size:1.8rem;display:inline-block;margin-top:2rem">← All tours</a></div>`;
+        return;
+      }
+
+      try{
+        const rr=await fetch(`/api/v1/tours/${tour._id}/reviews`,{credentials:'include'});
+        if(rr.ok){const rd=await rr.json();tour.reviews=rd.data?.data||[];}
+      }catch{}
+
+      let user=null;
+      if(userRes.status==='fulfilled'&&userRes.value.ok){const ud=await userRes.value.json();user=ud.data?.data;}
+
+      // Get mapbox token from server (never hardcode in HTML)
+      let mapToken='';
+      if(tokenRes.status==='fulfilled'&&tokenRes.value.ok){
+        const td=await tokenRes.value.json();
+        mapToken=td.token||'';
+      }
+
+      render(tour,user,mapToken);
+    }catch(e){
+      document.getElementById('tour-main').innerHTML=`<div style="text-align:center;padding:15rem 2rem"><h2 style="font-size:3rem;color:#555">Error loading tour</h2><p style="font-size:1.6rem;color:#999;margin-top:1rem">${e.message}</p><a href="/" style="color:var(--green);font-size:1.8rem;display:inline-block;margin-top:2rem">← All tours</a></div>`;
+    }
+  }
+
+  initNav();
+  loadTour();
+</script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Natours | Log into your account</title>
+  <link rel="shortcut icon" type="image/png" href="/img/favicon.png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--green:#55c57a;--green-l:#7ed56f;--green-d:#28b485;--grey1:#333;--grey2:#777;--grey3:#999;--grey-light:#f7f7f7}
+    *,*::after,*::before{margin:0;padding:0;box-sizing:border-box}
+    html{font-size:62.5%}
+    body{font-family:'Lato',sans-serif;font-weight:300;color:var(--grey2);min-height:100vh;display:flex;flex-direction:column;background:var(--grey-light)}
+
+    /* NAV */
+    .nav{display:flex;justify-content:space-between;align-items:center;height:7.2rem;padding:0 4rem;background:var(--grey1)}
+    .nav__logo img{height:3.5rem}
+    .nav__link a{color:#f7f7f7;font-size:1.6rem;font-weight:400;text-transform:uppercase;text-decoration:none;transition:color .2s}
+    .nav__link a:hover{color:var(--green)}
+
+    /* MAIN */
+    main{flex:1;display:flex;align-items:center;justify-content:center;padding:8rem 2rem;background:linear-gradient(135deg,var(--green-l),var(--green-d))}
+
+    /* CARD */
+    .login-card{background:#fff;border-radius:8px;box-shadow:0 3rem 8rem rgba(0,0,0,.15);padding:5rem 7rem;width:100%;max-width:52rem;animation:slideUp .5s ease}
+    @keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+    /* TABS */
+    .tabs{display:flex;border-bottom:2px solid #eee;margin-bottom:3.5rem}
+    .tab{flex:1;padding:1.2rem;font-size:1.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.1rem;background:none;border:none;cursor:pointer;color:#bbb;font-family:'Lato',sans-serif;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s}
+    .tab.active{color:var(--green);border-bottom-color:var(--green)}
+
+    .panel{display:none}.panel.active{display:block}
+
+    h2{font-size:2.4rem;font-weight:700;text-transform:uppercase;background:linear-gradient(to right,var(--green-l),var(--green-d));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:3rem}
+
+    .form__group{margin-bottom:2.5rem}
+    .form__label{display:block;font-size:1.6rem;font-weight:700;margin-bottom:.8rem;color:var(--grey1)}
+    .form__input{width:100%;padding:1.25rem 1.75rem;font-family:'Lato',sans-serif;font-size:1.5rem;color:inherit;background:#f2f2f2;border:none;border-bottom:3px solid transparent;border-radius:4px;transition:all .3s}
+    .form__input:focus{outline:none;border-bottom-color:var(--green)}
+    .form__input:focus:invalid{border-bottom-color:#ff7730}
+    .form__input::placeholder{color:#bbb}
+
+    .btn{display:inline-block;padding:1.5rem 4rem;border-radius:10rem;font-size:1.6rem;font-weight:400;text-transform:uppercase;background:var(--green);color:#fff;border:none;cursor:pointer;font-family:'Lato',sans-serif;transition:all .3s;width:100%}
+    .btn:hover{background:var(--green-d);transform:translateY(-3px);box-shadow:0 1rem 2rem rgba(0,0,0,.15)}
+    .btn:disabled{opacity:.7;cursor:not-allowed;transform:none}
+
+    /* ALERT */
+    .alert{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;color:#fff;font-size:1.8rem;font-weight:400;text-align:center;border-bottom-left-radius:5px;border-bottom-right-radius:5px;padding:1.6rem 15rem;box-shadow:0 2rem 4rem rgba(0,0,0,.25)}
+    .alert--success{background:#20bf6b}.alert--error{background:#eb4d4b}
+
+    /* FOOTER */
+    footer{background:var(--grey1);padding:3rem 4rem;text-align:center;font-size:1.4rem;color:#999}
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav__logo"><a href="/"><img src="/img/logo-white.png" alt="Natours" onerror="this.style.display='none'"/></a></div>
+  <div class="nav__link"><a href="/">All Tours</a></div>
+</nav>
+
+<main>
+  <div class="login-card">
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('login',this)">Log In</button>
+      <button class="tab" onclick="switchTab('signup',this)">Sign Up</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="panel active" id="panel-login">
+      <h2>Welcome back</h2>
+      <form id="loginForm" novalidate>
+        <div class="form__group">
+          <label class="form__label" for="email">Email address</label>
+          <input id="email" class="form__input" type="email" placeholder="you@example.com" required/>
+        </div>
+        <div class="form__group">
+          <label class="form__label" for="password">Password</label>
+          <input id="password" class="form__input" type="password" placeholder="••••••••" required minlength="8"/>
+        </div>
+        <button class="btn" type="submit" id="loginBtn">Log In</button>
+      </form>
+    </div>
+
+    <!-- SIGNUP -->
+    <div class="panel" id="panel-signup">
+      <h2>Create account</h2>
+      <form id="signupForm" novalidate>
+        <div class="form__group">
+          <label class="form__label" for="su-name">Full name</label>
+          <input id="su-name" class="form__input" type="text" placeholder="John Smith" required/>
+        </div>
+        <div class="form__group">
+          <label class="form__label" for="su-email">Email address</label>
+          <input id="su-email" class="form__input" type="email" placeholder="you@example.com" required/>
+        </div>
+        <div class="form__group">
+          <label class="form__label" for="su-pass">Password</label>
+          <input id="su-pass" class="form__input" type="password" placeholder="••••••••" required minlength="8"/>
+        </div>
+        <div class="form__group">
+          <label class="form__label" for="su-confirm">Confirm password</label>
+          <input id="su-confirm" class="form__input" type="password" placeholder="••••••••" required minlength="8"/>
+        </div>
+        <button class="btn" type="submit" id="signupBtn">Create Account</button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer>&copy; 2024 Natours. All rights reserved.</footer>
+
+<script>
+  function showAlert(type,msg,time=7){
+    document.querySelector('.alert')?.remove();
+    const el=document.createElement('div');
+    el.className=`alert alert--${type}`;el.textContent=msg;
+    document.body.prepend(el);setTimeout(()=>el.remove(),time*1000);
+  }
+
+  function switchTab(name,btn){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+name).classList.add('active');
+  }
+
+  document.getElementById('loginForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const btn=document.getElementById('loginBtn');
+    btn.textContent='Logging in…';btn.disabled=true;
+    try{
+      const res=await fetch('/api/v1/users/login',{
+        method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',
+        body:JSON.stringify({email:document.getElementById('email').value,password:document.getElementById('password').value})
+      });
+      const data=await res.json();
+      if(data.status==='success'){showAlert('success','Logged in successfully!');setTimeout(()=>location.assign('/'),1500);}
+      else{showAlert('error',data.message||'Login failed');btn.textContent='Log In';btn.disabled=false;}
+    }catch{showAlert('error','Connection error. Please try again.');btn.textContent='Log In';btn.disabled=false;}
+  });
+
+  document.getElementById('signupForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const btn=document.getElementById('signupBtn');
+    btn.textContent='Creating…';btn.disabled=true;
+    const pass=document.getElementById('su-pass').value;
+    const conf=document.getElementById('su-confirm').value;
+    if(pass!==conf){showAlert('error','Passwords do not match!');btn.textContent='Create Account';btn.disabled=false;return;}
+    try{
+      const res=await fetch('/api/v1/users/signup',{
+        method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',
+        body:JSON.stringify({name:document.getElementById('su-name').value,email:document.getElementById('su-email').value,password:pass,passwordConfirm:conf})
+      });
+      const data=await res.json();
+      if(data.status==='success'){showAlert('success','Account created! Welcome to Natours!');setTimeout(()=>location.assign('/'),1500);}
+      else{showAlert('error',data.message||'Signup failed');btn.textContent='Create Account';btn.disabled=false;}
+    }catch{showAlert('error','Connection error. Please try again.');btn.textContent='Create Account';btn.disabled=false;}
+  });
+
+  // If already logged in, go home
+  (async()=>{
+    try{const r=await fetch('/api/v1/users/me',{credentials:'include'});if(r.ok)location.assign('/');}catch{}
+  })();
+</script>
+</body>
+</html>
